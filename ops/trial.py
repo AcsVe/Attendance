@@ -146,8 +146,18 @@ def copy_code(dest):
     shutil.copytree(SOURCE, dest, ignore=skip, dirs_exist_ok=True)
 
 
+def saved_domain():
+    try:
+        with open(os.path.join(ROOT, 'domain'), encoding='utf-8') as f:
+            return f.read().strip()
+    except OSError:
+        return ''
+
+
 def url_for(name, port):
-    return (os.environ.get('TRIAL_URL') or 'http://127.0.0.1:{port}').format(name=name, port=port)
+    domain = saved_domain()
+    default = ('https://{name}.' + domain) if domain else 'http://127.0.0.1:{port}'
+    return (os.environ.get('TRIAL_URL') or default).format(name=name, port=port)
 
 
 def cmd_create(a):
@@ -277,6 +287,20 @@ RestartSec=3
 [Install]
 WantedBy=multi-user.target
 """
+ROUTER_UNIT = f"""[Unit]
+Description=Attendance trials router
+After=network.target
+
+[Service]
+User={{user}}
+Environment=TRIALS_ROOT={ROOT}
+ExecStart={VENV_PY} {os.path.join(SOURCE, 'ops', 'trial_router.py')}
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+"""
 PURGE_UNIT = f"""[Unit]
 Description=Delete expired Attendance trials
 
@@ -312,8 +336,15 @@ def cmd_install(_a):
         f.write(PURGE_UNIT)
     with open(os.path.join(UNIT_DIR, 'attendance-trial-purge.timer'), 'w') as f:
         f.write(PURGE_TIMER)
+    with open(os.path.join(UNIT_DIR, 'attendance-trial-router.service'), 'w') as f:
+        f.write(ROUTER_UNIT.format(user=service_user()))
+    if getattr(_a, 'domain', None):
+        with open(os.path.join(ROOT, 'domain'), 'w', encoding='utf-8') as f:
+            f.write(_a.domain.strip().lstrip('.'))
     sysctl('daemon-reload')
     sysctl('enable', '--now', 'attendance-trial-purge.timer')
+    sysctl('enable', '--now', 'attendance-trial-router.service')
+    sysctl('restart', 'attendance-trial-router.service')
     chown_tree(ROOT, service_user())
     say('Installed. Create a trial with:  sudo python3 ops/trial.py create <name> --days 7')
 
@@ -321,7 +352,9 @@ def cmd_install(_a):
 def main():
     p = argparse.ArgumentParser(description='Temporary Attendance trials')
     sub = p.add_subparsers(dest='cmd', required=True)
-    sub.add_parser('install').set_defaults(fn=cmd_install)
+    i = sub.add_parser('install')
+    i.add_argument('--domain', help='public domain, e.g. edjo.win (links become https://<name>.<domain>)')
+    i.set_defaults(fn=cmd_install)
     c = sub.add_parser('create')
     c.add_argument('name')
     c.add_argument('--days', type=int, default=7)
