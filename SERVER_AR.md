@@ -96,3 +96,8 @@ sudo python3 ops/trial.py delete school-a
 - الانتهاء عبر `LICENSE_UNTIL` (`utils/license.py`): بعد التاريخ تظهر صفحة انتهاء الاشتراك.
 - المتغيرات: `TRIALS_ROOT` (الافتراضي `/opt/trials/attendance`)، و`TRIAL_URL` لعنوان عام، و`TRIAL_CONTACT`.
 - البيانات التجريبية من `ops/demo_data.py` (يستعملها فحص المظهر أيضاً).
+
+### الرابط العام للنسخ التجريبية
+- موجّه صغير (`ops/trial_router.py`، خدمة `attendance-trial-router` على `127.0.0.1:8390`) يوصل `client1.edjo.win` بنسخة `client1` حسب الاسم.
+- التثبيت بالنطاق: `sudo python3 ops/trial.py install --domain edjo.win`.
+- في لوحة Cloudflare: مضيف عام للنفق بالاسم الفرعي `*` على النطاق والخدمة `http://localhost:8390` (آخر الترتيب)، وسجل DNS من نوع CNAME باسم `*` إلى عنوان النفق.
