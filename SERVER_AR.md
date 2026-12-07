@@ -79,3 +79,20 @@ cd ~ && curl -sL -H "Authorization: Bearer $(cat ~/.iaj_github_token)" \
 - **تبديل مفتاح التطبيق:** المفتاح القديم كان منشوراً، فالنسخ القديمة من التطبيق تُقبل **14 يوماً** فقط بعد إنشاء المفتاح الجديد ثم
   تُرفض — على الموظفين تحديث التطبيق من صفحة `/app`. `app_key.bat --status` يعرض الحالة، و`app_key.bat --end` يوقف قبول القديم فوراً.
   للبناء على جهاز محلي: `android/signing.properties` (لا يُرفع).
+
+## النسخ التجريبية المؤقتة (على الخادم السحابي)
+نسخة كاملة معزولة (قاعدة ومنفذ ومدير خاص بها) ببيانات تجريبية، تنتهي تلقائياً ثم تُحذف بعد يومين من انتهائها. الأوامر من مجلد النظام على الخادم:
+
+```
+sudo python3 ops/trial.py install
+sudo python3 ops/trial.py create school-a --days 7
+sudo python3 ops/trial.py list
+sudo python3 ops/trial.py extend school-a --days 3
+sudo python3 ops/trial.py delete school-a
+```
+
+- `install` مرة واحدة: يهيّئ البيئة وخدمة النسخ ومؤقّتاً يومياً (03:30) يحذف المنتهية.
+- `create` يطبع العنوان واسم المدير (كل الصلاحيات) وكلمة مروره العشوائية وحساب موظف تجريبي وتاريخ الانتهاء. المنافذ من `8300`.
+- الانتهاء عبر `LICENSE_UNTIL` (`utils/license.py`): بعد التاريخ تظهر صفحة انتهاء الاشتراك.
+- المتغيرات: `TRIALS_ROOT` (الافتراضي `/opt/trials/attendance`)، و`TRIAL_URL` لعنوان عام، و`TRIAL_CONTACT`.
+- البيانات التجريبية من `ops/demo_data.py` (يستعملها فحص المظهر أيضاً).
