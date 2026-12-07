@@ -185,12 +185,13 @@ def cmd_create(a):
         'DISABLE_SCHEDULER': 1,                     # لا سحب من أجهزة ولا بريد في النسخة التجريبية
         'TRIAL_EMP_PASSWORD': emp_pw, 'TRIAL_DISPLAY_TOKEN': secrets.token_hex(12),
     })
-    r = subprocess.run([python_exe(), os.path.join(dest, 'ops', 'demo_data.py'), a.lang], cwd=dest, capture_output=True, text=True)
-    if r.returncode != 0:
-        shutil.rmtree(dest, ignore_errors=True)
-        fail('could not create the demo data:\n' + (r.stderr or r.stdout)[-1500:])
+    if a.demo:
+        r = subprocess.run([python_exe(), os.path.join(dest, 'ops', 'demo_data.py'), a.lang], cwd=dest, capture_output=True, text=True)
+        if r.returncode != 0:
+            shutil.rmtree(dest, ignore_errors=True)
+            fail('could not create the demo data:\n' + (r.stderr or r.stdout)[-1500:])
     write_meta(name, {'name': name, 'port': port, 'created': today().isoformat(), 'until': until.isoformat(),
-                      'lang': a.lang, 'user': 'admin', 'emp_user': 'emp1'})
+                      'lang': a.lang, 'user': 'admin', 'demo': bool(a.demo)})
     chown_tree(dest, service_user())
     started = False
     if a.no_service:
@@ -204,7 +205,8 @@ def cmd_create(a):
     say(f'  URL        : {url_for(name, port)}')
     say(f'  Username   : admin   (all permissions)')
     say(f'  Password   : {admin_pw}')
-    say(f'  Staff app  : emp1 / {emp_pw}   (on /me)')
+    if a.demo:
+        say(f'  Staff app  : emp1 / {emp_pw}   (on /me)')
     say(f'  Valid until: {until.isoformat()}  (deleted {KEEP_DAYS_AFTER} days later)')
     if not started:
         say(f'  Not started: run  cd {dest} && {python_exe()} serve.py')
@@ -359,6 +361,7 @@ def main():
     c.add_argument('name')
     c.add_argument('--days', type=int, default=7)
     c.add_argument('--lang', choices=['ar', 'en'], default='ar')
+    c.add_argument('--demo', action='store_true', help='fill with sample employees and records (default: empty, admin only)')
     c.add_argument('--no-service', action='store_true', help='do not start a systemd service')
     c.set_defaults(fn=cmd_create)
     sub.add_parser('list').set_defaults(fn=cmd_list)
