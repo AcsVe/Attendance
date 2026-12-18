@@ -647,15 +647,15 @@ def get_all_settings():
         'leave_grace_min': '10',          # مهلة بعد وقت العودة قبل اعتباره متأخراً
         'leave_approval': '0',            # 1 = الخروج المؤقت يتطلب طلباً وموافقة مسبقة
         'leave_unreturned_early': '1',    # من لم يعد حتى نهاية الدوام يُحتسب خروجه مغادرة مبكرة
-        'presence_enabled': '0',          # مراقبة الحضور أثناء الدوام (تشغيل/إيقاف عام)
-        'presence_scope': 'selected',     # all = كل موظفي التطبيق، selected = المحددون فقط (أقسام و/أو موظفون)
+        'presence_enabled': '1',          # مراقبة الحضور أثناء الدوام (تشغيل/إيقاف عام)
+        'presence_scope': 'all',          # all = كل موظفي التطبيق، selected = المحددون فقط (أقسام و/أو موظفون)
         'presence_depts_json': '[]',      # الأقسام المشمولة بالمراقبة عند «المحددون»
         'presence_interval_min': '10',    # كل كم دقيقة يرسل تطبيق أندرويد الموقع
         'presence_grace_min': '20',       # مدة البقاء خارج النطاق قبل التنبيه
-        'presence_checks_per_day': '0',   # فحوص حضور عشوائية يومياً (0 = بلا فحوص)
+        'presence_checks_per_day': '3',   # فحوص حضور عشوائية يومياً (0 = بلا فحوص)
         'presence_check_window_min': '10',  # مهلة الرد على الفحص
         'mobile_biometric': 'off',        # بصمة الوجه/الإصبع قبل كل حركة: off / optional / required
-        'mobile_suspicious': 'flag',      # الحركة المشبوهة (موقع ثابت/قفزة/شبكة أخرى): flag = تُقبل مع علامة، reject = تُرفض
+        'mobile_suspicious': 'reject',    # الحركة المشبوهة (موقع ثابت/قفزة/شبكة أخرى): flag = تُقبل مع علامة، reject = تُرفض
         'sync_central_url': '',
         'sync_api_key': '',
         'sync_last_push_at': '',
